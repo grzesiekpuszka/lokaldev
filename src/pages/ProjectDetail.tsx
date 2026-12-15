@@ -182,7 +182,7 @@ function Detail({ project: p, back }: { project: Project; back: ReactNode }) {
                   <p className="font-mono text-xs text-muted">{custom ? `${p.domain}.conf` : `auto.${p.domain}.conf`}</p>
                   <p className="mt-1 text-[13px] text-muted">
                     {custom
-                      ? t("lokaldev doesn't generate this project's config. Reload the server to apply changes to the file.")
+                      ? t("lokaldev doesn't generate this project's config. Reload the server to apply changes to the file; a copy is kept in the vhosts folder next to lokaldev.exe.")
                       : t("Generated automatically from the settings above. A custom domain.conf file in the vhosts folder takes precedence.")}
                   </p>
                 </div>

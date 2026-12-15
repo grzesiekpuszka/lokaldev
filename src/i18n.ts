@@ -140,8 +140,8 @@ const pl: Record<string, string> = {
   "Server configuration": "Konfiguracja serwera",
   "custom": "własna",
   "automatic": "automatyczna",
-  "lokaldev doesn't generate this project's config. Reload the server to apply changes to the file.":
-    "lokaldev nie generuje konfiguracji tego projektu. Zmiany w pliku zastosujesz przeładowaniem serwera.",
+  "lokaldev doesn't generate this project's config. Reload the server to apply changes to the file; a copy is kept in the vhosts folder next to lokaldev.exe.":
+    "lokaldev nie generuje konfiguracji tego projektu. Zmiany w pliku zastosujesz przeładowaniem serwera; kopia jest trzymana w folderze vhosts obok lokaldev.exe.",
   "Generated automatically from the settings above. A custom domain.conf file in the vhosts folder takes precedence.":
     "Generowana automatycznie z ustawień powyżej. Własny plik domena.conf w folderze vhostów ma pierwszeństwo.",
   "Vhosts folder": "Folder vhostów",

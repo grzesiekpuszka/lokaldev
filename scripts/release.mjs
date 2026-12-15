@@ -38,7 +38,7 @@ try {
 
 const dir = path.join("release", "win-unpacked");
 // data, projects and databases of a local test run are not part of the package
-const entries = fs.readdirSync(dir).filter((name) => !["data", "www", "databases"].includes(name));
+const entries = fs.readdirSync(dir).filter((name) => !["data", "www", "databases", "vhosts"].includes(name));
 const name = `lokaldev-${version}-win-x64.zip`;
 const zip = path.join("release", name);
 fs.rmSync(zip, { force: true });

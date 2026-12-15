@@ -4,7 +4,7 @@ import { proxied, type Project } from "../src/api";
 import { port } from "./config";
 import { certFor } from "./ssl";
 import { binDir } from "./versions";
-import { fwd, p, runElevated } from "./util";
+import { exists, fwd, p, ROOT, runElevated } from "./util";
 import { t } from "../src/i18n";
 
 export const WORKERS = 4;
@@ -59,6 +59,40 @@ export function customStamp(server: string) {
       .join("|");
   } catch {
     return "";
+  }
+}
+
+const copiesDir = (server: string) => path.join(ROOT, "vhosts", server);
+export const customCopy = (server: string, domain: string) => path.join(copiesDir(server), `${domain}.conf`);
+
+// a path in either slash style and any case, only as a whole folder name
+const pathRe = (dir: string) =>
+  new RegExp(`${fwd(dir).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\//g, "[\\\\/]")}(?=$|[\\\\/\\s"';])`, "gim");
+
+/**
+ * Keeps a copy of the hand-written site files in vhosts\ next to the exe, with the paths of lokaldev and the project
+ * as %LOKALDEV% / %PROJECT%, and restores missing ones, so they survive a move to another computer or a fresh lokaldev.
+ */
+export function syncCustom(server: string, sites: Project[]) {
+  const copies = copiesDir(server);
+  fs.mkdirSync(copies, { recursive: true });
+  fs.mkdirSync(sitesDir(server), { recursive: true });
+  const vars = (f: string) => {
+    const x = sites.find((s) => `${s.domain}.conf` === f);
+    return [...(x ? [["%PROJECT%", x.path]] : []), ["%LOKALDEV%", ROOT]];
+  };
+  for (const f of fs.readdirSync(copies)) {
+    const file = path.join(sitesDir(server), f);
+    if (exists(file)) continue;
+    let s = fs.readFileSync(path.join(copies, f), "utf8");
+    for (const [k, v] of vars(f)) s = s.split(k).join(fwd(v));
+    if (!s.includes("%PROJECT%")) fs.writeFileSync(file, s); // else wait until its project is added
+  }
+  for (const f of customFiles(server)) {
+    let s = fs.readFileSync(path.join(sitesDir(server), f), "utf8");
+    for (const [k, v] of vars(f)) s = s.replace(pathRe(v), k);
+    const copy = path.join(copies, f);
+    if (!exists(copy) || fs.readFileSync(copy, "utf8") !== s) fs.writeFileSync(copy, s);
   }
 }
 

@@ -3,7 +3,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { proxied, type DbEngine, type DbInstance, type Project, type Service, type ServiceId, type WebServer } from "../src/api";
-import { apache, customStamp, nginx, phpPort, updateHosts, WORKERS } from "./conf";
+import { apache, customStamp, nginx, phpPort, syncCustom, updateHosts, WORKERS } from "./conf";
 import { config, defaultPhp, port, projects, signature, timezone } from "./config";
 import { pgConfSet } from "./pgconf";
 import { activeSeries, activeVersion as componentVersion, binDir, dataDir, dbRoot, seriesDataDir, seriesDir } from "./versions";
@@ -92,6 +92,7 @@ function sites(): Project[] {
 export function writeWebConfig(server: WebServer) {
   const list = sites();
   const versions = [...new Set(list.filter((x) => !proxied(x.type) && x.php).map((x) => x.php))];
+  syncCustom(server, list);
   return { conf: server === "nginx" ? nginx(list, versions) : apache(list, versions), versions };
 }
 

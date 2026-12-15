@@ -19,7 +19,7 @@ import { nodeDefault, nodeInstall, nodeReleases, nodeState, nodeUninstall, nvmIn
 import * as svc from "./services";
 import { composerHome, pathEnabled, setPath, SHIMS, syncShims } from "./shims";
 import { caTrusted, trustCa } from "./ssl";
-import { autoFile, customFile, sitesDir } from "./conf";
+import { autoFile, customCopy, customFile, sitesDir } from "./conf";
 import { cleanupOrphans, errorText, exists, p, ROOT } from "./util";
 import { t } from "../src/i18n";
 import { balloon, createTray, destroyTray, setJumpList } from "./tray";
@@ -475,8 +475,8 @@ const handlers: Record<string, (a: any) => unknown> = {
       if (!x) throw new Error(t("Project not found"));
       const custom = customFile(server, x.domain);
       if (!exists(custom)) {
-        if (!exists(autoFile(server, x.domain))) svc.writeWebConfig(server);
-        fs.copyFileSync(autoFile(server, x.domain), custom);
+        svc.writeWebConfig(server); // restores a kept copy, else writes the auto file
+        if (!exists(custom)) fs.copyFileSync(autoFile(server, x.domain), custom);
       }
       await shell.openPath(custom);
       await reloadIfStale();
@@ -484,7 +484,7 @@ const handlers: Record<string, (a: any) => unknown> = {
   vhost_reset: ({ path: dir, server }: { path: string; server: WebServer }) =>
     serial(async () => {
       const x = projects().find((p) => p.path === norm(dir));
-      if (x) fs.rmSync(customFile(server, x.domain), { force: true });
+      if (x) for (const f of [customFile(server, x.domain), customCopy(server, x.domain)]) fs.rmSync(f, { force: true });
       await reloadIfStale();
     }),
   pick_folder: async ({ defaultPath }: { defaultPath?: string }) => {

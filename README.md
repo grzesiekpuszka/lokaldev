@@ -35,6 +35,7 @@ Everything lives next to `lokaldev.exe`:
 |---|---|
 | `www\` | Projects (default projects folder; another one can be chosen in Settings) |
 | `databases\` | Database data, one subfolder per server and version (location configurable) |
+| `vhosts\` | Copies of hand-written vhosts, restored when missing, e.g. after moving to another computer |
 | `data\` | Binaries, configuration, certificates and logs |
 
 To move or back up your environment, copy the whole folder.
