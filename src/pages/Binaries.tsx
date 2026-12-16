@@ -7,7 +7,7 @@ import { Badge, Button, Modal, PageHeader, cx, progressText, useApp } from "../u
 import { plural, t } from "../i18n";
 
 const groups: [string, [ComponentId, string, string?][]][] = [
-  ["Web servers", [["apache", "Apache"], ["nginx", "Nginx"]]],
+  ["Web servers", [["apache", "Apache"], ["nginx", "Nginx"], ["caddy", "Caddy"]]],
   ["Databases", [["mysql", "MySQL"], ["mariadb", "MariaDB"], ["postgres", "PostgreSQL", "Includes pgAdmin 4"], ["mongodb", "MongoDB", "Includes mongosh"]]],
   ["Cache", [["redis", "Redis", "Windows build by redis-windows"], ["memcached", "Memcached"]]],
   ["Python", [["python", "Python", "Includes pip and venv"]]],
@@ -273,7 +273,7 @@ export default function Binaries() {
                   ];
                 })}
               </ul>
-              {title === "Web servers" && <p className="border-t border-line px-4 py-2.5 text-xs text-muted">{t("Apache runs on ports {apache} and Nginx on {nginx}; both serve every project and can run at the same time.", { apache: `${snap.config.ports.apache_http}/${snap.config.ports.apache_https}`, nginx: `${snap.config.ports.nginx_http}/${snap.config.ports.nginx_https}` })}</p>}
+              {title === "Web servers" && <p className="border-t border-line px-4 py-2.5 text-xs text-muted">{t("Apache runs on ports {apache}, Nginx on {nginx} and Caddy on {caddy}; each serves every project and they can run at the same time.", { apache: `${snap.config.ports.apache_http}/${snap.config.ports.apache_https}`, nginx: `${snap.config.ports.nginx_http}/${snap.config.ports.nginx_https}`, caddy: `${snap.config.ports.caddy_http}/${snap.config.ports.caddy_https}` })}</p>}
               {title === "Databases" && <p className="border-t border-line px-4 py-2.5 text-xs text-muted">{t("Each database version keeps its own data. The default one runs on {mysql} / {postgres}, the others on the next free ports — projects can use any of them.", { mysql: snap.config.ports.mysql, postgres: snap.config.ports.postgres })}</p>}
             </Panel>
           );

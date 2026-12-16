@@ -14,7 +14,7 @@ const TOOLS = [
   "mysql", "mysqldump", "mysqladmin", "mysqlcheck", "mysqlimport",
   "mariadb", "mariadb-dump", "mariadb-admin", "mariadb-check", "mariadb-import",
   "psql", "pg_dump", "pg_dumpall", "pg_restore", "pg_isready", "createdb", "dropdb",
-  "httpd", "nginx", "mailpit", "redis-cli", "mongosh",
+  "httpd", "nginx", "caddy", "mailpit", "redis-cli", "mongosh",
   "git", "python", "pip", "sqlite3",
 ];
 const SHIMS = p("shims");
@@ -45,6 +45,8 @@ export function syncShims() {
   // web servers run with lokaldev's config (e.g. "httpd -t", "nginx -t")
   if (exists(binDir("apache"))) lines.push(`httpd||${path.join(binDir("apache"), "bin")}`, `httpdargs||-f "${fwd(p("etc", "httpd.conf"))}"`);
   if (exists(binDir("nginx"))) lines.push(`nginx||${binDir("nginx")}`, `nginxargs||-p "${fwd(binDir("nginx"))}/" -c "${fwd(p("etc", "nginx.conf"))}"`);
+  // caddy takes the config after its subcommand ("caddy validate --config ...")
+  if (exists(binDir("caddy"))) lines.push(`caddy||${binDir("caddy")}`);
   if (exists(binDir("mailpit"))) lines.push(`mailpit||${binDir("mailpit")}`);
   // clients connect to lokaldev's ports by default
   if (exists(binDir("redis"))) lines.push(`redis-cli||${binDir("redis")}`, `redis-cliargs||-p ${port("redis")}`);

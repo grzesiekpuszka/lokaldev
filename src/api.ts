@@ -24,12 +24,12 @@ export type ProjectType = "laravel" | "symfony" | "wordpress" | "node" | "python
 
 /** Node.js and Python projects run their own server; the web server proxies to their app port. */
 export const proxied = (type: ProjectType) => type === "node" || type === "python";
-export type WebServer = "apache" | "nginx";
+export type WebServer = "apache" | "nginx" | "caddy";
 export type DbEngine = "mysql" | "mariadb";
 export type JsTool = "pnpm" | "deno" | "bun";
 /** Ports of the default services, editable in Settings; extra database versions take the next free ports after mysql/postgres. */
 export type PortKey =
-  | "apache_http" | "apache_https" | "nginx_http" | "nginx_https" | "mysql" | "postgres" | "mongodb" | "redis" | "memcached"
+  | "apache_http" | "apache_https" | "nginx_http" | "nginx_https" | "caddy_http" | "caddy_https" | "mysql" | "postgres" | "mongodb" | "redis" | "memcached"
   | "mailpit_smtp" | "mailpit_web" | "phpmyadmin";
 
 export type DbFamily = "mysql" | "postgres"; // "mysql" = MySQL or MariaDB
@@ -49,7 +49,7 @@ export interface DbInstance {
 
 export type ServiceId = WebServer | "db" | "postgres" | "mongodb" | "redis" | "memcached" | "mailpit" | "phpmyadmin" | "pgadmin" | `db:${string}`; // "db:<instance>" = any database instance
 export type ComponentId =
-  | "apache" | "nginx" | "mysql" | "mariadb" | "postgres" | "mongodb" | "redis" | "memcached" | "mailpit" | "phpmyadmin" | "composer"
+  | "apache" | "nginx" | "caddy" | "mysql" | "mariadb" | "postgres" | "mongodb" | "redis" | "memcached" | "mailpit" | "phpmyadmin" | "composer"
   | "wpcli" | "git" | "python" | "sqlite";
 
 /** Per-project overrides stored in config.json, keyed by absolute project path. Missing fields fall back to defaults. */

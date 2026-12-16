@@ -58,7 +58,7 @@ async function state(): Promise<Snapshot> {
   return {
     root: ROOT,
     config: config(),
-    projects: projects().map((x) => ({ ...x, node_running: svc.nodeRunning(x.path), custom_vhost: { apache: exists(customFile("apache", x.domain)), nginx: exists(customFile("nginx", x.domain)) }, sqlite: sqliteFile(x) })),
+    projects: projects().map((x) => ({ ...x, node_running: svc.nodeRunning(x.path), custom_vhost: Object.fromEntries(svc.WEB_SERVERS.map((s) => [s, exists(customFile(s, x.domain))])) as Project["custom_vhost"], sqlite: sqliteFile(x) })),
     php: installedPhp(),
     components: Object.fromEntries(COMPONENTS.map((id) => [id, activeVersion(id)])) as Snapshot["components"],
     installed: Object.fromEntries(COMPONENTS.map((id) => [id, installedSeries(id)])) as Snapshot["installed"],
@@ -116,7 +116,7 @@ function setConfig(patch: Partial<Config>) {
     }
     for (const id of COMPONENTS) {
       if (activeSeries(id) === activeSeries(id, next.versions[id])) continue;
-      const service = id === prev.db_engine ? "db" : (["apache", "nginx", "postgres", "mongodb", "redis", "memcached", "mailpit", "phpmyadmin"] as ServiceId[]).find((s) => s === id);
+      const service = id === prev.db_engine ? "db" : (["apache", "nginx", "caddy", "postgres", "mongodb", "redis", "memcached", "mailpit", "phpmyadmin"] as ServiceId[]).find((s) => s === id);
       if (service) affected.add(service);
     }
     const restart = [...affected].filter((s) => svc.serviceRunning(s));
@@ -190,9 +190,9 @@ async function stopUsers(what: string, series: string) {
   const running = (ids: ServiceId[]) => ids.filter((id) => svc.serviceRunning(id));
   const active = activeSeries(what as ComponentId) === series;
   let ids: ServiceId[] = [];
-  if (what === "php") ids = running(["apache", "nginx", ...(defaultPhp() === series ? (["phpmyadmin"] as ServiceId[]) : [])]);
+  if (what === "php") ids = running([...svc.WEB_SERVERS, ...(defaultPhp() === series ? (["phpmyadmin"] as ServiceId[]) : [])]);
   else if (["mysql", "mariadb", "postgres"].includes(what)) ids = running([`db:${what}-${series}`, ...(what === "postgres" && active ? (["pgadmin"] as ServiceId[]) : [])]);
-  else if (active && ["apache", "nginx", "mongodb", "redis", "memcached", "mailpit", "phpmyadmin"].includes(what)) ids = running([what as ServiceId]);
+  else if (active && ["apache", "nginx", "caddy", "mongodb", "redis", "memcached", "mailpit", "phpmyadmin"].includes(what)) ids = running([what as ServiceId]);
   for (const id of ids) await svc.stopService(id);
   return ids.filter((id) => id !== "pgadmin");
 }
@@ -292,7 +292,7 @@ async function openTerminal(dir: string) {
 }
 
 const USED_BY: Record<string, ServiceId> = {
-  apache: "apache", nginx: "nginx", mongodb: "mongodb", redis: "redis", memcached: "memcached", mysql: "db", mariadb: "db", postgres: "postgres", mailpit: "mailpit", phpmyadmin: "phpmyadmin",
+  apache: "apache", nginx: "nginx", caddy: "caddy", mongodb: "mongodb", redis: "redis", memcached: "memcached", mysql: "db", mariadb: "db", postgres: "postgres", mailpit: "mailpit", phpmyadmin: "phpmyadmin",
 };
 
 const handlers: Record<string, (a: any) => unknown> = {

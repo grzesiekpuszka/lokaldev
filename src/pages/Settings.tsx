@@ -10,6 +10,7 @@ const themes: [Theme, string][] = [["system", "System"], ["light", "Light"], ["d
 
 const portFields: [PortKey, string][] = [
   ["apache_http", "Apache HTTP"], ["apache_https", "Apache HTTPS"], ["nginx_http", "Nginx HTTP"], ["nginx_https", "Nginx HTTPS"],
+  ["caddy_http", "Caddy HTTP"], ["caddy_https", "Caddy HTTPS"],
   ["mysql", "MySQL / MariaDB"], ["postgres", "PostgreSQL"], ["mongodb", "MongoDB"], ["redis", "Redis"], ["memcached", "Memcached"],
   ["mailpit_smtp", "Mailpit SMTP"], ["mailpit_web", "Mailpit web UI"], ["phpmyadmin", "phpMyAdmin"],
 ];

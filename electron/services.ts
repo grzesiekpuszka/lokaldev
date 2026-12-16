@@ -3,7 +3,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { proxied, type DbEngine, type DbInstance, type Project, type Service, type ServiceId, type WebServer } from "../src/api";
-import { apache, customStamp, nginx, phpPort, syncCustom, updateHosts, WORKERS } from "./conf";
+import { apache, caddy, customStamp, nginx, phpPort, syncCustom, updateHosts, WORKERS } from "./conf";
 import { config, defaultPhp, port, projects, signature, timezone } from "./config";
 import { pgConfSet } from "./pgconf";
 import { activeSeries, activeVersion as componentVersion, binDir, dataDir, dbRoot, seriesDataDir, seriesDir } from "./versions";
@@ -55,10 +55,10 @@ async function stop(key: string) {
   if (c) await killTree(c.pid);
 }
 
-// Apache and Nginx can run side by side, both serving every project on their own ports
-export const WEB_SERVERS: WebServer[] = ["apache", "nginx"];
+// the web servers run side by side, each serving every project on its own ports
+export const WEB_SERVERS: WebServer[] = ["apache", "nginx", "caddy"];
 export const webPorts = (server: WebServer) => [port(`${server}_http`), port(`${server}_https`)];
-const WEB_NAMES: Record<WebServer, string> = { apache: "Apache", nginx: "Nginx" };
+const WEB_NAMES: Record<WebServer, string> = { apache: "Apache", nginx: "Nginx", caddy: "Caddy" };
 const applied = new Map<WebServer, string>();
 export const webRunning = (server?: WebServer) => (server ? running(server) : WEB_SERVERS.some((s) => running(s)));
 const stamp = (server: WebServer) => signature() + customStamp(server);
@@ -83,7 +83,7 @@ function sites(): Project[] {
   if (!cfg.projects_dir) return list;
   const localhost: Project = {
     name: "localhost", path: cfg.projects_dir, type: "custom", domain: "localhost", aliases: [], url: "https://localhost", php: defaultPhp(), node: "",
-    ssl: true, docroot: "", imported: false, node_port: 0, node_cmd: "", node_running: false, custom_vhost: { apache: false, nginx: false }, db: "", db_name: "", sqlite: null, python: "",
+    ssl: true, docroot: "", imported: false, node_port: 0, node_cmd: "", node_running: false, custom_vhost: { apache: false, nginx: false, caddy: false }, db: "", db_name: "", sqlite: null, python: "",
   };
   return [localhost, ...list];
 }
@@ -93,7 +93,7 @@ export function writeWebConfig(server: WebServer) {
   const list = sites();
   const versions = [...new Set(list.filter((x) => !proxied(x.type) && x.php).map((x) => x.php))];
   syncCustom(server, list);
-  return { conf: server === "nginx" ? nginx(list, versions) : apache(list, versions), versions };
+  return { conf: server === "caddy" ? caddy(list) : server === "nginx" ? nginx(list, versions) : apache(list, versions), versions };
 }
 
 export async function startServer(server: WebServer) {
@@ -101,17 +101,23 @@ export async function startServer(server: WebServer) {
   const cfg = config();
   const name = WEB_NAMES[server];
   if (!cfg.projects_dir && !cfg.imported.length) throw new Error(t("Choose a projects folder first"));
-  const exe = server === "nginx" ? path.join(binDir("nginx"), "nginx.exe") : path.join(binDir("apache"), "bin", "httpd.exe");
+  const exe = path.join(binDir(server), server === "apache" ? "bin/httpd.exe" : `${server}.exe`);
   if (!exists(exe)) throw new Error(t("{name} isn't installed", { name }));
 
   const [http, https] = webPorts(server);
   await ensureFree(sites().some((x) => x.ssl) ? [http, https] : [http], name);
   const { conf, versions } = writeWebConfig(server);
   for (const v of versions) if (!pools.has(v)) pools.set(v, new Pool(v));
-  const args = server === "nginx" ? ["-p", `${fwd(binDir("nginx"))}/`, "-c", conf] : ["-f", conf];
+  const args = {
+    apache: ["-f", conf],
+    nginx: ["-p", `${fwd(binDir("nginx"))}/`, "-c", conf],
+    caddy: ["run", "--config", conf, "--adapter", "caddyfile"],
+  }[server];
   const log = p("logs", `${server}.log`);
   fs.writeFileSync(log, "");
-  const c = spawnLogged(exe, args, log, { cwd: path.dirname(exe) });
+  // Caddy keeps its state (instance id, locks) in data\tmp\caddy instead of %AppData%\Caddy
+  const env = server === "caddy" ? { ...process.env, XDG_DATA_HOME: p("tmp"), XDG_CONFIG_HOME: p("tmp") } : undefined;
+  const c = spawnLogged(exe, args, log, { cwd: path.dirname(exe), env });
   procs.set(server, c);
   if (!(await waitPort(http, c, 5000))) {
     await stopServer(server);
@@ -384,6 +390,7 @@ export const stopNode = (dir: string) => stop(`node:${dir}`);
 const starters: Record<string, () => Promise<void>> = {
   apache: () => startServer("apache"),
   nginx: () => startServer("nginx"),
+  caddy: () => startServer("caddy"),
   db: startDb,
   postgres: () => startInstance(defaultInstanceId("postgres")),
   mongodb: startMongo,
@@ -397,6 +404,7 @@ const starters: Record<string, () => Promise<void>> = {
 const stoppers: Record<string, () => Promise<void>> = {
   apache: () => stopServer("apache"),
   nginx: () => stopServer("nginx"),
+  caddy: () => stopServer("caddy"),
   db: stopDb,
   postgres: () => stopInstance(defaultInstanceId("postgres")),
   mongodb: stopMongo,
@@ -543,6 +551,6 @@ export async function startAll(skip: string[] = []) {
 
 export async function stopAll() {
   for (const key of [...procs.keys()].filter((k) => k.startsWith("node:"))) await stop(key);
-  for (const id of ["apache", "nginx", "mongodb", "redis", "memcached", "mailpit", "phpmyadmin"] as ServiceId[]) await stopService(id);
+  for (const id of ["apache", "nginx", "caddy", "mongodb", "redis", "memcached", "mailpit", "phpmyadmin"] as ServiceId[]) await stopService(id);
   for (const key of [...procs.keys()].filter((k) => k.startsWith("db:"))) await stopInstance(key.slice(3));
 }

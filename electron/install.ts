@@ -24,6 +24,7 @@ export const MARKERS: Record<string, string> = {
   php: "php-cgi.exe",
   apache: "bin/httpd.exe",
   nginx: "nginx.exe",
+  caddy: "caddy.exe",
   mysql: "bin/mysqld.exe",
   mariadb: "bin/mariadbd.exe",
   postgres: "bin/postgres.exe",
@@ -99,6 +100,12 @@ async function releases(id: ComponentId): Promise<Release[]> {
         .sort((a, b) => versionKey(b[0]).localeCompare(versionKey(a[0])))
         .slice(0, 5)
         .map(([series, version]) => ({ series, version, note: Number(series.split(".")[1]) % 2 ? "mainline" : "stable", urls: [`https://nginx.org/download/nginx-${version}.zip`] }));
+    }
+    case "caddy": {
+      const rel = await json("https://api.github.com/repos/caddyserver/caddy/releases/latest");
+      const asset = rel.assets.find((a: any) => /^caddy_[\d.]+_windows_amd64\.zip$/.test(a.name));
+      const version = rel.tag_name.replace(/^v/, "");
+      return [{ series: seriesOf(id, version), version, note: "", urls: [asset.browser_download_url] }];
     }
     case "mysql": {
       const main = await text("https://dev.mysql.com/downloads/mysql/").catch(() => "");

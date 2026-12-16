@@ -167,7 +167,7 @@ function Detail({ project: p, back }: { project: Project; back: ReactNode }) {
 
       <Card title={t("Server configuration")} className="mb-4">
         <ul className="divide-y divide-line">
-          {(["apache", "nginx"] as const).map((server) => {
+          {(["apache", "nginx", "caddy"] as const).filter((server) => server !== "caddy" || snap.components.caddy).map((server) => {
             const custom = p.custom_vhost[server];
             const port = snap.config.ports[`${server}_${p.ssl ? "https" : "http"}`];
             const url = `${p.ssl ? "https" : "http"}://${p.domain}${port === (p.ssl ? 443 : 80) ? "" : `:${port}`}`;
@@ -175,7 +175,7 @@ function Detail({ project: p, back }: { project: Project; back: ReactNode }) {
               <li key={server} className="flex flex-wrap items-center gap-4 p-4">
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-2 font-medium">
-                    {server === "nginx" ? "Nginx" : "Apache"}
+                    {{ apache: "Apache", nginx: "Nginx", caddy: "Caddy" }[server]}
                     {custom ? <Badge tone="warning">{t("custom")}</Badge> : <Badge tone="success">{t("automatic")}</Badge>}
                     <button type="button" className="text-[13px] font-normal text-accent hover:underline" onClick={() => run("open", () => api.openUrl(url))}>{url}</button>
                   </p>

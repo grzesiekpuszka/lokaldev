@@ -5,7 +5,7 @@ import { config } from "./config";
 import { exists, p, ROOT, versionKey } from "./util";
 
 export const COMPONENTS: ComponentId[] = [
-  "apache", "nginx", "mysql", "mariadb", "postgres", "mongodb", "redis", "memcached", "mailpit", "phpmyadmin", "composer",
+  "apache", "nginx", "caddy", "mysql", "mariadb", "postgres", "mongodb", "redis", "memcached", "mailpit", "phpmyadmin", "composer",
   "wpcli", "git", "python", "sqlite",
 ];
 type DataEngine = "mysql" | "mariadb" | "postgres" | "mongodb";

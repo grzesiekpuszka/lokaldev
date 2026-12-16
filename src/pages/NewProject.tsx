@@ -75,7 +75,7 @@ export default function NewProject() {
 
   const noDbName = database === "none" || database === "sqlite";
   const kindLabel = type === "empty" ? t("Empty project") : typeLabels[type];
-  const noWeb = !components.apache && !components.nginx;
+  const noWeb = !components.apache && !components.nginx && !components.caddy;
   const needsPhp = !app && type !== "empty"; // an empty project can be a static site
   const noPhp = needsPhp && !snap.php.length;
   const noPython = type === "python" && !snap.installed.python.length;
@@ -124,7 +124,7 @@ export default function NewProject() {
       {(noWeb || noPhp || noPython) && (
         <div className="mb-5">
           <Notice icon={AlertTriangle} tone="warning" action={<Button size="sm" onClick={() => go({ name: "binaries" })}>{t("Go to Binaries")}</Button>}>
-            {[noWeb && t("No web server installed (Apache or Nginx)."), noPhp && t("No PHP version installed."), noPython && t("No Python version installed.")].filter(Boolean).join(" ")}
+            {[noWeb && t("No web server installed (Apache, Nginx or Caddy)."), noPhp && t("No PHP version installed."), noPython && t("No Python version installed.")].filter(Boolean).join(" ")}
           </Notice>
         </div>
       )}
@@ -275,7 +275,7 @@ export default function NewProject() {
 
         {step === 3 && (
           <>
-            <StepTitle title={t("Domain and server")} sub={`${t("Served by {server}", { server: `Apache (${config.ports.apache_http}/${config.ports.apache_https}) · Nginx (${config.ports.nginx_http}/${config.ports.nginx_https})` })}${app ? ` ${t("as a proxy to port {port}", { port: nodePort })}` : ""}`} />
+            <StepTitle title={t("Domain and server")} sub={`${t("Served by {server}", { server: `Apache (${config.ports.apache_http}/${config.ports.apache_https}) · Nginx (${config.ports.nginx_http}/${config.ports.nginx_https})${components.caddy ? ` · Caddy (${config.ports.caddy_http}/${config.ports.caddy_https})` : ""}` })}${app ? ` ${t("as a proxy to port {port}", { port: nodePort })}` : ""}`} />
             <div className="grid gap-4 md:grid-cols-2">
               <Field label={t("Domain")}>{(id) => <input id={id} className="input" value={spec.domain} onChange={(e) => setDomain(e.target.value)} />}</Field>
               {!app && (

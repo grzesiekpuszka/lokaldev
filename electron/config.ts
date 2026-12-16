@@ -14,7 +14,7 @@ const defaults: Config = {
   theme: "system",
   language: "en",
   ports: {
-    apache_http: 80, apache_https: 443, nginx_http: 8080, nginx_https: 8443, mysql: 3306, postgres: 5432,
+    apache_http: 80, apache_https: 443, nginx_http: 8080, nginx_https: 8443, caddy_http: 8081, caddy_https: 8444, mysql: 3306, postgres: 5432,
     mongodb: 27017, redis: 6379, memcached: 11211,
     mailpit_smtp: 1025, mailpit_web: 8025, phpmyadmin: 8888,
   },
@@ -172,8 +172,8 @@ export function projects(): Project[] {
 
   const php = installedPhp();
   const def = defaultPhp();
-  // links go to Apache, or to Nginx when it's the only web server
-  const web = !installedSeries("apache").length && installedSeries("nginx").length ? "nginx" : "apache";
+  // links go to the first installed of Apache, Nginx, Caddy
+  const web = (["apache", "nginx", "caddy"] as const).find((s) => installedSeries(s).length) ?? "apache";
   // explicit domains are reserved first; a default that collides (foo_bar vs foo-bar) gets a -2, -3… suffix
   const taken = new Set([...dirs.keys()].map((dir) => cfg.projects[dir]?.domain).filter(Boolean));
   const unique = (base: string) => {
@@ -210,7 +210,7 @@ export function projects(): Project[] {
         node_port: s.node_port ?? (type === "python" ? 8000 : 3000),
         node_cmd: s.node_cmd ?? (type === "python" ? "python app.py" : "npm run dev"),
         node_running: false,
-        custom_vhost: { apache: false, nginx: false },
+        custom_vhost: { apache: false, nginx: false, caddy: false },
         sqlite: null,
         db: s.db ?? "",
         db_name: fileDbName(dir, type, s.docroot ?? d.docroot) || s.db_name || defaultDbName(name),

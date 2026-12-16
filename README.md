@@ -5,7 +5,7 @@ A portable local development environment for Windows. Every project gets its own
 ## Features
 
 - **Projects:** Laravel, Symfony, WordPress, Node.js, Python, plain PHP or an empty folder, created from a wizard or imported. Each project gets a `.test` domain with trusted local HTTPS.
-- **Web servers:** Apache and Nginx, side by side. Both serve every project.
+- **Web servers:** Apache, Nginx and Caddy, side by side. Each serves every project.
 - **Per-project versions:** PHP, Node.js (via nvm for Windows), Python and the database server are chosen per project.
 - **Databases:** MySQL, MariaDB and PostgreSQL in several versions at once, plus SQLite for Laravel and Symfony. Projects' `.env` / `wp-config.php` follow their database automatically.
 - **Services:** MongoDB, Redis, Memcached, Mailpit, phpMyAdmin and pgAdmin. The matching PHP extensions are installed for you.
@@ -46,6 +46,7 @@ To move or back up your environment, copy the whole folder.
 |---|---|
 | Apache | 80 / 443 |
 | Nginx | 8080 / 8443 |
+| Caddy | 8081 / 8444 |
 | MySQL / MariaDB | 3306 (other versions: 3307, 3308, …) |
 | PostgreSQL | 5432 (other versions: 5433, …) |
 | MongoDB | 27017 |
